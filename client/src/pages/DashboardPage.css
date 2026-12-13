@@ -1,0 +1,31 @@
+.dashboard-section {
+  padding: 16px 20px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.dashboard-section h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.warranty-soon {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.warranty-soon li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.warranty-soon li a {
+  font-weight: 600;
+  flex: 1 1 160px;
+}
