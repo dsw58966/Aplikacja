@@ -4,263 +4,202 @@
 
 | Imię i nazwisko | GitHub | Moduł |
 |---|---|---|
-| Weronika Zielińska | @dsw58966 | Gwarancje, powiadomienia, przypomnienia, statystyki |
-| Danyl Takiullin | @Pro100D | Konto użytkownika, adresy, zakupy, dokumenty w chmurze |
+| Weronika Zielińska | @dsw58966 | Gwarancje, statystyki, strona główna |
+| Danyl Takiullin | @Pro100D | Zakupy (lista, formularz, szczegóły), wybór adresu |
 
 ## Opis projektu
 
 HomeVault to aplikacja internetowa, w której użytkownik zapisuje rzeczy, które kupił — na przykład laptop, telefon, pralkę czy słuchawki.
-Przy każdej rzeczy można wpisać datę zakupu, cenę, sklep oraz datę końca gwarancji, a także dodać dokumenty: zdjęcie paragonu, fakturę PDF lub kartę gwarancyjną. Użytkownik może mieć kilka adresów (np. mieszkanie w mieście i dom rodzinny). Przy dodawaniu zakupu wybiera, do którego adresu należy dana rzecz, a potem może przeglądać zakupy osobno dla każdego adresu i dla wybranego okresu.
+Przy każdej rzeczy można wpisać datę zakupu, cenę, sklep oraz długość gwarancji. Użytkownik może mieć kilka adresów (np. mieszkanie w mieście i dom rodzinny): przy dodawaniu zakupu wybiera, do którego adresu należy dana rzecz, a potem przegląda zakupy osobno dla każdego adresu i dla wybranego okresu. Aplikacja pokazuje, ile dni zostało do końca każdej gwarancji, i liczy wydatki.
 
 ## Dlaczego taka aplikacja
 
-Paragony często giną albo blakną, faktury są rozrzucone po skrzynce e-mail, a daty końca gwarancji trudno zapamiętać. HomeVault zbiera wszystkie te informacje w jednym miejscu, a pliki trzyma w chmurze, więc są dostępne z każdego urządzenia.
+Paragony często giną albo blakną, a daty końca gwarancji trudno zapamiętać. HomeVault zbiera wszystkie zakupy w jednym miejscu i od razu pokazuje, które gwarancje niedługo się kończą.
 
 ## Technologia
 
-JavaScript, React (Vite, React Router), Node.js + Express, MongoDB Atlas, AWS S3, JWT, Git + GitHub.
+Frontend + dane lokalne (localStorage): JavaScript, React, Vite, React Router.
+Dane są zapisywane w przeglądarce użytkownika — aplikacja nie ma serwera ani bazy danych. Przy pierwszym uruchomieniu wczytują się przykładowe dane z `client/src/data/mock.js`.
 
 ## Funkcjonalności
 
-| # | Funkcja | Właściciel |
-|---|---|---|
-| 1 | Konto użytkownika | @Pro100D |
-| 2 | Adresy | @Pro100D |
-| 3 | Zakupy — formularz dodawania i edycji | @Pro100D |
-| 4 | Zakupy — lista i szczegóły | @Pro100D |
-| 5 | Zakupy — filtrowanie i wyszukiwanie | @Pro100D |
-| 6 | Dokumenty w chmurze | @Pro100D |
-| 7 | Gwarancje | @dsw58966 |
-| 8 | Powiadomienia | @dsw58966 |
-| 9 | Przypomnienia | @dsw58966 |
-| 10 | Statystyki | @dsw58966 |
+| # | Funkcja | Właściciel | MoSCoW |
+|---|---|---|---|
+| 1 | Lista zakupów z filtrem | @Pro100D | MUST |
+| 2 | Formularz dodawania i edycji | @Pro100D | MUST |
+| 3 | Szczegóły zakupu | @Pro100D | MUST |
+| 4 | Wybór adresu w nagłówku | @Pro100D | MUST |
+| 5 | Gwarancje | @dsw58966 | MUST |
+| 6 | Statystyki | @dsw58966 | MUST |
+| 7 | Strona główna | @dsw58966 | MUST |
+| 8 | Zarządzanie adresami (dodawanie, edycja, usuwanie) | — | COULD |
+| 9 | Konto użytkownika (logowanie) | — | WONT |
+| 10 | Dokumenty w chmurze (zdjęcia paragonów, faktury) | — | WONT |
+| 11 | Powiadomienia i przypomnienia | — | WONT |
 
-### 1. Konto użytkownika — @Pro100D
+Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 
-**Co robi użytkownik:** zakłada konto (imię, e-mail, hasło), loguje się i wylogowuje. Po odświeżeniu strony nadal jest zalogowany.
+### 1. Lista zakupów z filtrem — @Pro100D
 
-**Widok:** strony `/login` i `/register` z formularzem, komunikatami błędów pod polami (np. „Nieprawidłowy e-mail lub hasło”) i linkiem między stronami. Po zalogowaniu w nagłówku widać imię użytkownika i przycisk „Wyloguj”.
+**Co robi użytkownik:** przegląda swoje zakupy, wyszukuje rzecz po nazwie, w okienku „Filtry” wybiera kategorię i okres (od–do), sortuje po dacie albo cenie (ponowne kliknięcie odwraca kolejność) i usuwa filtry jednym kliknięciem.
 
-**Dane:** `POST /api/auth/register`, `POST /api/auth/login` — serwer zwraca token JWT, który front zapisuje w przeglądarce. Kolekcja `users` (e-mail, hash hasła, imię).
+**Widok:** strona `/purchases` — pasek z wyszukiwarką, przyciskiem „Filtry (N)” (okienko z kategorią i okresem) i przełącznikiem sortowania „Data / Cena”; aktywne filtry widać pod paskiem jako tagi z „×” i „Wyczyść wszystko”. Niżej licznik „Znaleziono: N” i karty zakupów (nazwa, kategoria, data, cena, sklep, znacznik gwarancji, menu „⋮” ze „Szczegóły” i „Edytuj”). Pusta lista pokazuje „Brak zakupów” i przycisk „+ Dodaj zakup”.
 
-**Najtrudniejsze:** ochrona stron — niezalogowany użytkownik ma trafić na `/login`; dołączanie tokenu do każdego zapytania.
+**Dane:** `getPurchases()` z `client/src/api/purchases.js` (localStorage). Filtry są zapisane w adresie strony, np. `/purchases?category=AGD&from=2026-01-01`.
 
-**Gotowe, gdy:**
-- [ ] można założyć konto i zalogować się, a błędne dane pokazują komunikat pod formularzem,
-- [ ] po odświeżeniu strony użytkownik nadal jest zalogowany,
-- [ ] „Wyloguj” usuwa token i przenosi na `/login`,
-- [ ] wejście na stronę aplikacji bez logowania przekierowuje na `/login`.
-
-### 2. Adresy — @Pro100D
-
-**Co robi użytkownik:** dodaje, edytuje i usuwa swoje adresy, ustawia jeden jako domyślny i przełącza aktywny adres w nagłówku aplikacji.
-
-**Widok:** strona `/addresses` — lista kart (nazwa, ulica, miasto, oznaczenie „domyślny”), formularz dodawania / edycji, przycisk „Usuń” z potwierdzeniem. W nagłówku aplikacji lista rozwijana z wyborem adresu.
-
-**Dane:** `GET/POST /api/addresses`, `PUT/DELETE /api/addresses/:id`. Kolekcja `addresses` (nazwa, ulica, miasto, domyślny).
-
-**Najtrudniejsze:** wybrany adres musi być wspólny dla całej aplikacji i zapamiętany po odświeżeniu; komunikat, gdy użytkownik chce usunąć adres, do którego należą zakupy.
+**Najtrudniejsze:** kilka filtrów działających jednocześnie i zachowanie ich po odświeżeniu strony.
 
 **Gotowe, gdy:**
-- [ ] można dodać, edytować i usunąć adres (usunięcie z potwierdzeniem),
-- [ ] dokładnie jeden adres jest domyślny i to on jest wybrany po zalogowaniu,
-- [ ] zmiana adresu w nagłówku zmienia dane na liście zakupów i na stronie głównej,
-- [ ] użytkownik bez adresów widzi zachętę „Dodaj pierwszy adres”.
+- [x] lista pokazuje tylko zakupy z adresu wybranego w nagłówku,
+- [x] wyszukiwarka, kategoria i daty od–do działają razem,
+- [x] po odświeżeniu strony filtry zostają,
+- [x] każdy filtr można usunąć osobno (tag „×”) albo wszystkie naraz, a brak wyników pokazuje komunikat.
 
-### 3. Zakupy — formularz dodawania i edycji — @Pro100D
+### 2. Formularz dodawania i edycji — @Pro100D
 
-**Co robi użytkownik:** wypełnia formularz: nazwa, kategoria, data zakupu, cena i waluta, sklep, numer seryjny, data końca gwarancji, adres (domyślnie aktualnie wybrany), notatki. Zapisuje albo anuluje. Ten sam formularz służy do edycji.
+**Co robi użytkownik:** wpisuje nazwę, wybiera adres i kategorię, podaje datę zakupu, cenę, sklep i długość gwarancji w miesiącach. Zapisuje albo anuluje. Ten sam formularz służy do edycji.
 
-**Widok:** strony `/purchases/new` i `/purchases/:id/edit` — pola formularza, komunikaty walidacji przy polach, przyciski „Zapisz” i „Anuluj”.
+**Widok:** strony `/purchases/new` i `/purchases/:id/edit` — pola formularza, komunikaty błędów pod polami, podpowiedź „Gwarancja do …” liczona na bieżąco, przyciski „Zapisz” i „Anuluj”.
 
-**Dane:** `POST /api/purchases`, `PUT /api/purchases/:id`, `GET /api/purchases/:id` (wczytanie danych do edycji). Kolekcja `purchases`.
+**Dane:** `savePurchase()` i `getPurchase()` z `client/src/api/purchases.js`. Data końca gwarancji = data zakupu + liczba miesięcy.
 
-**Najtrudniejsze:** walidacja (wymagane pola, cena większa od 0, koniec gwarancji nie wcześniej niż data zakupu) i jeden komponent formularza dla dodawania i edycji.
-
-**Gotowe, gdy:**
-- [ ] nowy zakup po zapisaniu pojawia się na liście,
-- [ ] edycja otwiera formularz z wypełnionymi danymi, a zmiany widać na liście,
-- [ ] błędne pola są podświetlone z komunikatem i formularz się nie wysyła,
-- [ ] „Anuluj” wraca do listy bez zmian.
-
-### 4. Zakupy — lista i szczegóły — @Pro100D
-
-**Co robi użytkownik:** przegląda zakupy z wybranego adresu, otwiera szczegóły rzeczy i usuwa zakup.
-
-**Widok:** strona `/purchases` — tabela / karty (nazwa, kategoria, data zakupu, cena, status gwarancji); strona `/purchases/:id` — wszystkie dane rzeczy, dokumenty, przyciski „Edytuj” i „Usuń”. Pusta lista pokazuje „Brak zakupów” i przycisk „Dodaj zakup”.
-
-**Dane:** `GET /api/purchases?addressId=...`, `GET /api/purchases/:id`, `DELETE /api/purchases/:id`.
-
-**Najtrudniejsze:** obsługa stanów (ładowanie, pusta lista, błąd), odświeżenie listy po usunięciu bez przeładowania strony, wygląd na telefonie.
+**Najtrudniejsze:** walidacja (nazwa, data nie z przyszłości, cena większa od 0 — także z przecinkiem, np. „1499,99”) i jeden komponent dla dodawania i edycji.
 
 **Gotowe, gdy:**
-- [ ] lista pokazuje tylko zakupy z wybranego adresu,
-- [ ] kliknięcie zakupu otwiera jego szczegóły,
-- [ ] usunięcie wymaga potwierdzenia, a zakup znika z listy bez przeładowania strony,
-- [ ] widoczne są stany: ładowanie, pusta lista i błąd.
+- [x] nowy zakup po zapisaniu pojawia się na liście,
+- [x] edycja otwiera formularz z wypełnionymi danymi, a zmiany widać po zapisaniu,
+- [x] błędne pola są podświetlone z komunikatem i formularz się nie zapisuje,
+- [x] „Anuluj” wraca bez zmian.
 
-### 5. Zakupy — filtrowanie i wyszukiwanie — @Pro100D
+### 3. Szczegóły zakupu — @Pro100D
 
-**Co robi użytkownik:** ustawia okres od–do, wybiera kategorię, wpisuje nazwę w wyszukiwarkę, sortuje (po dacie lub cenie) i czyści filtry.
+**Co robi użytkownik:** otwiera zakup z listy, sprawdza wszystkie dane i gwarancję, przechodzi do edycji albo usuwa zakup.
 
-**Widok:** pasek filtrów nad listą zakupów — dwa pola daty, lista kategorii, pole wyszukiwania, przycisk „Wyczyść” i licznik znalezionych rzeczy.
+**Widok:** strona `/purchases/:id` — nazwa ze znacznikiem gwarancji, dane (adres, kategoria, data zakupu, cena, sklep, koniec gwarancji), przyciski „Edytuj” i „Usuń”. Usunięcie trzeba potwierdzić.
 
-**Dane:** `GET /api/purchases?addressId=&from=&to=&category=&search=&sort=`; filtry zapisane w adresie strony (query string).
+**Dane:** `getPurchase(id)` i `deletePurchase(id)` z `client/src/api/purchases.js`.
 
-**Najtrudniejsze:** kilka filtrów działających jednocześnie, zachowanie filtrów po odświeżeniu strony, wyszukiwanie dopiero po przerwie w pisaniu (debounce).
-
-**Gotowe, gdy:**
-- [ ] filtr dat pokazuje tylko zakupy z wybranego okresu,
-- [ ] filtr kategorii i wyszukiwarka działają razem z filtrem dat,
-- [ ] po odświeżeniu strony filtry zostają,
-- [ ] „Wyczyść” przywraca pełną listę, a brak wyników pokazuje komunikat.
-
-### 6. Dokumenty w chmurze — @Pro100D
-
-**Co robi użytkownik:** dodaje do zakupu pliki (paragon, faktura, karta gwarancyjna, zdjęcie) — wybiera je z dysku albo przeciąga; ogląda, pobiera i usuwa.
-
-**Widok:** sekcja „Dokumenty” w szczegółach zakupu — pole „przeciągnij i upuść”, pasek postępu, lista plików z miniaturą lub ikoną PDF, przyciski „Otwórz”, „Pobierz”, „Usuń”.
-
-**Dane:** `POST /api/purchases/:id/documents`, `GET /api/purchases/:id/documents/:docId`, `DELETE /api/purchases/:id/documents/:docId`. Pliki leżą w AWS S3, w bazie (`purchases.documents`) tylko nazwa, typ i link.
-
-**Najtrudniejsze:** upload z paskiem postępu, sprawdzenie typu i rozmiaru pliku (PDF/JPG/PNG, maks. 10 MB) przed wysłaniem, podgląd zdjęć i PDF.
+**Najtrudniejsze:** stany strony (ładowanie, zakup nie istnieje) i potwierdzenie usunięcia.
 
 **Gotowe, gdy:**
-- [ ] plik PDF, JPG lub PNG można dodać i po wysłaniu widać go na liście,
-- [ ] zły typ albo za duży plik pokazuje komunikat i nie jest wysyłany,
-- [ ] zdjęcie i PDF otwierają się w podglądzie i można je pobrać,
-- [ ] usunięty plik znika z listy (i z AWS S3).
+- [x] kliknięcie zakupu na liście otwiera jego szczegóły,
+- [x] „Usuń” pyta o potwierdzenie, a po usunięciu zakup znika z listy,
+- [x] nieistniejący zakup pokazuje komunikat i link do listy.
 
-### 7. Gwarancje — @dsw58966
+### 4. Wybór adresu w nagłówku — @Pro100D
 
-**Co robi użytkownik:** przy każdej rzeczy widzi, ile dni zostało do końca gwarancji i jaki jest jej status; ogląda zestawienie wszystkich gwarancji.
+**Co robi użytkownik:** w nagłówku wybiera adres (albo „Wszystkie adresy”) — lista zakupów, gwarancje, statystyki i strona główna pokazują dane tylko dla tego adresu.
 
-**Widok:** kolorowy znacznik na liście i w szczegółach zakupu: zielony „jeszcze N dni”, żółty „kończy się za N dni” (30 dni lub mniej), czerwony „wygasła”, szary „brak gwarancji”. Strona `/warranties` z zakładkami: aktywne / kończące się / wygasłe.
+**Widok:** lista rozwijana „Adres” w nagłówku na każdej stronie; strona `/addresses` z listą adresów i liczbą zakupów.
 
-**Dane:** pole `purchases.warrantyUntil`; liczba dni liczona na froncie; `GET /api/warranties?status=...`.
+**Dane:** `AddressContext` (`client/src/context/AddressContext.jsx`) — wybrany adres jest zapisany w localStorage; adresy z `client/src/api/addresses.js`.
 
-**Najtrudniejsze:** poprawne liczenie dni (strefa czasowa, „dzisiaj”), jeden wspólny komponent znacznika używany w kilku miejscach.
-
-**Gotowe, gdy:**
-- [ ] każdy zakup z datą gwarancji ma znacznik z poprawną liczbą dni i kolorem,
-- [ ] zakup bez daty gwarancji ma szary znacznik,
-- [ ] strona `/warranties` dzieli rzeczy na trzy grupy,
-- [ ] po zmianie daty gwarancji w edycji znacznik od razu się zmienia.
-
-### 8. Powiadomienia — @dsw58966
-
-**Co robi użytkownik:** widzi dzwonek z liczbą nowych powiadomień, otwiera ich listę, przechodzi do rzeczy i oznacza powiadomienia jako przeczytane.
-
-**Widok:** ikona dzwonka z licznikiem w nagłówku, strona `/notifications` z listą, baner na stronie głównej „X rzeczy z kończącą się gwarancją”.
-
-**Dane:** `GET /api/notifications`, `PUT /api/notifications/:id`, `PUT /api/notifications/read-all`. Kolekcja `notifications` — serwer raz dziennie tworzy powiadomienia 30, 7 i 1 dzień przed końcem gwarancji oraz po jej wygaśnięciu.
-
-**Najtrudniejsze:** odświeżanie licznika bez przeładowania strony i brak powtarzających się powiadomień.
+**Najtrudniejsze:** jeden wybrany adres wspólny dla wszystkich stron i zapamiętany po odświeżeniu.
 
 **Gotowe, gdy:**
-- [ ] licznik na dzwonku pokazuje liczbę nieprzeczytanych powiadomień,
-- [ ] kliknięcie powiadomienia otwiera szczegóły rzeczy i oznacza je jako przeczytane,
-- [ ] „Oznacz wszystkie jako przeczytane” zeruje licznik,
-- [ ] dla rzeczy z gwarancją kończącą się za 30, 7 i 1 dzień pojawia się dokładnie jedno powiadomienie na każdy próg.
+- [x] po pierwszym uruchomieniu wybrany jest adres domyślny,
+- [x] zmiana adresu od razu zmienia dane na wszystkich stronach,
+- [x] wybór zostaje po odświeżeniu strony,
+- [x] w formularzu nowego zakupu domyślnie ustawiony jest wybrany adres.
 
-### 9. Przypomnienia — @dsw58966
+### 5. Gwarancje — @dsw58966
 
-**Co robi użytkownik:** dodaje do rzeczy własne terminy (serwis, wymiana filtra, ubezpieczenie), oznacza je jako wykonane, edytuje i usuwa.
+**Co robi użytkownik:** przy każdej rzeczy widzi, ile dni zostało do końca gwarancji; na stronie gwarancji sprawdza, które kończą się najszybciej.
 
-**Widok:** sekcja „Przypomnienia” w szczegółach zakupu (lista + krótki formularz: tytuł, typ, data); lista najbliższych przypomnień na stronie głównej.
+**Widok:** kolorowy znacznik na liście i w szczegółach: zielony „jeszcze N dni”, żółty „kończy się za N dni” (30 dni lub mniej), czerwony „wygasła”, szary „brak gwarancji”. Strona `/warranties` z zakładkami: kończące się / aktywne / wygasłe (z liczbą rzeczy).
 
-**Dane:** `GET/POST /api/reminders`, `PUT/DELETE /api/reminders/:id`. Kolekcja `reminders` (zakup, typ, tytuł, termin, wykonane).
+**Dane:** pole `warrantyUntil` zakupu; `daysLeft()` i `warrantyStatus()` w `client/src/utils/warranty.js`.
 
-**Najtrudniejsze:** sortowanie po terminie, wyróżnienie przeterminowanych, powiązanie z powiadomieniami.
-
-**Gotowe, gdy:**
-- [ ] można dodać przypomnienie do rzeczy i widać je w jej szczegółach,
-- [ ] najbliższe przypomnienia widać na stronie głównej, posortowane po dacie,
-- [ ] przypomnienie można oznaczyć jako wykonane, edytować i usunąć,
-- [ ] przeterminowane przypomnienia są wyróżnione kolorem.
-
-### 10. Statystyki — @dsw58966
-
-**Co robi użytkownik:** wybiera adres i okres i sprawdza, ile wydał, ile rzeczy kupił i na jakie kategorie.
-
-**Widok:** strona `/stats` — kafelki (suma wydatków, liczba rzeczy, kończące się gwarancje), wykres podziału na kategorie, wybór okresu.
-
-**Dane:** `GET /api/stats/summary?addressId=&from=&to=` — suma, liczba rzeczy, podział na kategorie.
-
-**Najtrudniejsze:** wykres (np. biblioteka Recharts) i różne waluty — sumy osobno dla każdej waluty.
+**Najtrudniejsze:** poprawne liczenie dni (lokalna data „dzisiaj”) i jeden wspólny komponent znacznika.
 
 **Gotowe, gdy:**
-- [ ] kafelki pokazują poprawną sumę i liczbę rzeczy dla wybranego adresu i okresu,
-- [ ] wykres pokazuje podział wydatków na kategorie,
-- [ ] zmiana adresu lub okresu odświeża dane,
+- [ ] każdy zakup ma znacznik z poprawną liczbą dni i kolorem,
+- [ ] zakładki dzielą rzeczy na kończące się, aktywne i wygasłe,
+- [ ] kończące się są posortowane od najbliższego terminu,
+- [ ] po zmianie gwarancji w edycji znacznik od razu się zmienia.
+
+### 6. Statystyki — @dsw58966
+
+**Co robi użytkownik:** wybiera rok i sprawdza, ile wydał, ile rzeczy kupił i na jakie kategorie.
+
+**Widok:** strona `/stats` — kafelki (wydatki w roku, liczba zakupów w roku, aktywne gwarancje), wykres słupkowy wydatków według kategorii, wybór roku.
+
+**Dane:** funkcje w `client/src/utils/stats.js` liczone z `getPurchases()`.
+
+**Najtrudniejsze:** wykres z samych `div` o szerokości w procentach i liczenie danych tylko dla wybranego adresu i roku.
+
+**Gotowe, gdy:**
+- [ ] kafelki pokazują poprawną sumę i liczbę zakupów dla wybranego adresu i roku,
+- [ ] wykres pokazuje wydatki według kategorii,
+- [ ] zmiana adresu lub roku odświeża dane,
 - [ ] przy braku zakupów widać komunikat zamiast pustego wykresu.
+
+### 7. Strona główna — @dsw58966
+
+**Co robi użytkownik:** po wejściu do aplikacji od razu widzi najważniejsze liczby i gwarancje, które niedługo się kończą.
+
+**Widok:** strona `/` — 3 kafelki (wydatki w tym roku, zakupy w tym roku, aktywne gwarancje) i lista „Gwarancje kończące się w ciągu 30 dni” z linkami do zakupów.
+
+**Dane:** te same funkcje co w statystykach (`client/src/utils/stats.js`).
+
+**Najtrudniejsze:** czytelne podsumowanie na jednym ekranie.
+
+**Gotowe, gdy:**
+- [ ] kafelki pokazują poprawne liczby dla wybranego adresu,
+- [ ] lista pokazuje tylko gwarancje kończące się w ciągu 30 dni,
+- [ ] kliknięcie rzeczy otwiera jej szczegóły.
 
 ## Architektura
 
-### 1. Ekrany aplikacji
+### Ekrany
 
-- Logowanie / rejestracja — formularz z e-mailem i hasłem.
-- Strona główna — wybór adresu, ostatnio dodane rzeczy, gwarancje, które niedługo się kończą, najbliższe przypomnienia.
-- Lista zakupów — rzeczy z wybranego adresu, filtr dat (od–do), wyszukiwarka.
-- Szczegóły zakupu — dane rzeczy, dokumenty, przypomnienia.
-- Dodawanie / edycja zakupu — formularz z danymi rzeczy i datą gwarancji.
-- Adresy — lista adresów użytkownika, dodawanie, edycja i usuwanie.
-- Gwarancje — zestawienie aktywnych, kończących się i wygasłych gwarancji.
-- Powiadomienia — lista powiadomień o kończących się gwarancjach.
-- Statystyki — wydatki dla adresu i okresu, podział na kategorie.
+- `/` — strona główna.
+- `/purchases` — lista zakupów z filtrami.
+- `/purchases/new`, `/purchases/:id/edit` — formularz.
+- `/purchases/:id` — szczegóły zakupu.
+- `/warranties` — gwarancje.
+- `/stats` — statystyki.
+- `/addresses` — adresy.
 
-### 2. Baza danych
+### Dane (localStorage)
 
-- `users` — użytkownicy (e-mail, hasło, imię).
-- `addresses` — adresy użytkowników (nazwa, ulica, miasto).
-- `purchases` — zakupy (nazwa, cena, data zakupu, koniec gwarancji, adres i lista dokumentów).
-- `notifications` — powiadomienia o kończących się gwarancjach.
-- `reminders` — własne przypomnienia użytkownika związane z rzeczą.
-- Powiązania: jeden użytkownik może mieć wiele adresów i wiele zakupów, a do jednego adresu może należeć wiele zakupów. Same pliki (paragony, faktury) nie są w bazie, w bazie zapisany jest tylko link do pliku w AWS S3.
+| Klucz | Zawartość |
+|---|---|
+| `homevault-purchases` | lista zakupów: `id`, `addressId`, `name`, `category`, `purchaseDate`, `price`, `store`, `warrantyUntil` |
+| `homevault-addresses` | lista adresów: `id`, `name`, `city`, `isDefault` |
+| `homevault-active-address` | id adresu wybranego w nagłówku (`''` = wszystkie) |
 
-### 3. Struktura repozytorium
+Strony korzystają tylko z funkcji w `client/src/api/` — gdyby kiedyś powstał serwer, wystarczy zmienić środek tych funkcji.
+Żeby wrócić do danych przykładowych, wystarczy wyczyścić localStorage (narzędzia deweloperskie → Application → Local Storage).
+
+### Struktura repozytorium
 
 ```
-client/                 frontend — React + Vite
-  src/api/              wywołania API (fetch + token)
-  src/components/       wspólne komponenty (nagłówek, układ strony)
-  src/pages/            ekrany aplikacji (po jednym pliku na ekran)
-server/                 backend — Node.js + Express
-  src/config/           połączenie z MongoDB
-  src/middleware/       sprawdzanie tokenu JWT, obsługa błędów
-  src/models/           modele Mongoose (User, Address, Purchase, Notification, Reminder)
-  src/routes/           endpointy API (po jednym pliku na moduł)
+client/
+  src/api/          zapis i odczyt danych (localStorage)
+  src/components/   wspólne komponenty (nagłówek, znacznik gwarancji, kafelek)
+  src/context/      wybrany adres
+  src/data/         dane przykładowe
+  src/pages/        ekrany aplikacji (po jednym pliku na ekran)
+  src/utils/        daty, ceny, gwarancje, statystyki
 ```
-
-## Bezpieczeństwo
-
-- Sekrety (`JWT_SECRET`, `MONGODB_URI`, klucze AWS) są **tylko** w pliku `server/.env`, który jest w `.gitignore` i nigdy nie trafia do repozytorium.
-- W repozytorium jest tylko `server/.env.example` z pustymi wartościami.
-- Frontend nie zawiera żadnych kluczy — z MongoDB i AWS S3 łączy się wyłącznie serwer.
 
 ## Uruchomienie
 
 Wymagany Node.js 20 lub nowszy.
 
-**Serwer (API):**
-
-```bash
-cd server
-npm install
-cp .env.example .env    # uzupełnić wartości w .env
-npm run dev             # http://localhost:5000/api/health
-```
-
-**Frontend:**
-
 ```bash
 cd client
 npm install
-npm run dev             # http://localhost:5173
+npm run dev
 ```
 
-Frontend przekierowuje zapytania `/api` do serwera na porcie 5000, więc oba procesy trzeba uruchomić jednocześnie (w dwóch terminalach).
+Aplikacja działa pod adresem http://localhost:5173.
+
+## Test użyteczności
+
+Scenariusz: „Dodaj paragon za pralkę kupioną dziś za 1500 zł z 2-letnią gwarancją i sprawdź, które gwarancje kończą się najszybciej.”
 
 ## Wdrożenie
 
-Plan (do uzupełnienia w ostatnim etapie): frontend — Vercel lub Netlify, serwer — Render, baza danych — MongoDB Atlas, pliki — AWS S3. Zmienne środowiskowe ustawiane w panelu hostingu, nie w kodzie.
+Plan: `npm run build` w folderze `client` i publikacja folderu `client/dist` na hostingu statycznym (np. Netlify lub Vercel).
