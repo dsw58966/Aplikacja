@@ -113,10 +113,10 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 **Najtrudniejsze:** poprawne liczenie dni (lokalna data „dzisiaj”) i jeden wspólny komponent znacznika.
 
 **Gotowe, gdy:**
-- [ ] każdy zakup ma znacznik z poprawną liczbą dni i kolorem,
-- [ ] zakładki dzielą rzeczy na kończące się, aktywne i wygasłe,
-- [ ] kończące się są posortowane od najbliższego terminu,
-- [ ] po zmianie gwarancji w edycji znacznik od razu się zmienia.
+- [X] każdy zakup ma znacznik z poprawną liczbą dni i kolorem,
+- [X] zakładki dzielą rzeczy na kończące się, aktywne i wygasłe,
+- [X] kończące się są posortowane od najbliższego terminu,
+- [X] po zmianie gwarancji w edycji znacznik od razu się zmienia.
 
 ### 6. Statystyki — @dsw58966
 
@@ -129,10 +129,10 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 **Najtrudniejsze:** wykres z samych `div` o szerokości w procentach i liczenie danych tylko dla wybranego adresu i roku.
 
 **Gotowe, gdy:**
-- [ ] kafelki pokazują poprawną sumę i liczbę zakupów dla wybranego adresu i roku,
-- [ ] wykres pokazuje wydatki według kategorii,
-- [ ] zmiana adresu lub roku odświeża dane,
-- [ ] przy braku zakupów widać komunikat zamiast pustego wykresu.
+- [X] kafelki pokazują poprawną sumę i liczbę zakupów dla wybranego adresu i roku,
+- [X] wykres pokazuje wydatki według kategorii,
+- [X] zmiana adresu lub roku odświeża dane,
+- [X] przy braku zakupów widać komunikat zamiast pustego wykresu.
 
 ### 7. Strona główna — @dsw58966
 
@@ -145,9 +145,9 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 **Najtrudniejsze:** czytelne podsumowanie na jednym ekranie.
 
 **Gotowe, gdy:**
-- [ ] kafelki pokazują poprawne liczby dla wybranego adresu,
-- [ ] lista pokazuje tylko gwarancje kończące się w ciągu 30 dni,
-- [ ] kliknięcie rzeczy otwiera jej szczegóły.
+- [X] kafelki pokazują poprawne liczby dla wybranego adresu,
+- [X] lista pokazuje tylko gwarancje kończące się w ciągu 30 dni,
+- [X] kliknięcie rzeczy otwiera jej szczegóły.
 
 ## Architektura
 
