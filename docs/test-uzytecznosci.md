@@ -6,16 +6,16 @@
 
 **Osoba 1 (Koleżanka)**
 
-Zadanie: dodać pralkę i znaleźć gwarancje, które kończą się najszybciej
-Udało się? tak / z pomocą / nie · Czas: Udało się, bez pomocy, 1:14 min
-Gdzie się zatrzymała: brak
-Co powiedziała: „Jest ok"
-Co poprawiamy: ... (link do Issue)
+Zadanie: dodać pralkę i znaleźć gwarancje, które kończą się najszybciej  
+Udało się? tak / z pomocą / nie · Czas: Udało się, bez pomocy, 1:14 min  
+Gdzie się zatrzymała: brak  
+Co powiedziała: „Jest ok"  
+Co poprawiamy: ... (link do Issue)  
 
 **Osoba 2 (Chłopak)**
 
-Zadanie: dodać pralkę i znaleźć gwarancje, które kończą się najszybciej
-Udało się? tak / z pomocą / nie · Czas: 0:24 min
-Gdzie się zatrzymała: brak
-Co powiedziała: „Proces prosty, wszystko czytelne i przejrzyste.”
-Co poprawiamy: ... (link do Issue)
+Zadanie: dodać pralkę i znaleźć gwarancje, które kończą się najszybciej  
+Udało się? tak / z pomocą / nie · Czas: 0:24 min  
+Gdzie się zatrzymała: brak  
+Co powiedziała: „Proces prosty, wszystko czytelne i przejrzyste.”  
+Co poprawiamy: ... (link do Issue)  
