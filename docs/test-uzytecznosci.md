@@ -4,16 +4,16 @@
 
 **Zasady:** 2 osoby spoza zespołu, do 15 minut na osobę. Nic nie podpowiadamy, prosimy o mówienie na głos. Przed każdą osobą wracamy do danych przykładowych.
 
-## Osoba 1 (kto: ...)
+## Osoba 1 (Koleżanka)
 - Zadanie: dodać pralkę i znaleźć gwarancje, które kończą się najszybciej
-- Udało się? tak / z pomocą / nie · Czas: ...
-- Gdzie się zatrzymała: ...
-- Co powiedziała: „...”
+- Udało się? tak / z pomocą / nie · Czas: Udało się, bez pomocy, 1:14 min
+- Gdzie się zatrzymała: brak
+- Co powiedziała: „Jest ok"
 - Co poprawiamy: ... (link do Issue)
 
-## Osoba 2 (kto: ...)
+## Osoba 2 (Chłopak)
 - Zadanie: dodać pralkę i znaleźć gwarancje, które kończą się najszybciej
-- Udało się? tak / z pomocą / nie · Czas: ...
-- Gdzie się zatrzymała: ...
-- Co powiedziała: „...”
+- Udało się? tak / z pomocą / nie · Czas: 0:24 min
+- Gdzie się zatrzymała: brak
+- Co powiedziała: „Proces prosty, wszystko czytelne i przejrzyste.”
 - Co poprawiamy: ... (link do Issue)
