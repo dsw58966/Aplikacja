@@ -20,6 +20,19 @@ export function byCategory(list) {
   return [...map.values()].sort((a, b) => b.total - a.total);
 }
 
+// Suma wydatków w każdym miesiącu: tablica 12 liczb (indeks 0 = styczeń)
+export function byMonth(list) {
+  const months = Array(12).fill(0);
+  for (const p of list) months[Number(p.purchaseDate.slice(5, 7)) - 1] += p.price;
+  return months;
+}
+
+// Zmiana w procentach względem poprzedniej wartości; null, gdy nie ma z czym porównać
+export function percentChange(current, previous) {
+  if (!previous) return null;
+  return ((current - previous) / previous) * 100;
+}
+
 // Aktywne = jeszcze trwają (także te, które niedługo się kończą)
 export function countActiveWarranties(list) {
   return list.filter((p) => ['active', 'soon'].includes(warrantyStatus(p.warrantyUntil))).length;

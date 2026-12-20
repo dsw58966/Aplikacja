@@ -48,3 +48,53 @@
   font-weight: 600;
   flex: 1 1 180px;
 }
+
+.warranty-message:empty {
+  display: none;
+}
+
+.warranty-message {
+  margin: 0 0 12px;
+  color: var(--mauve);
+  font-weight: 600;
+}
+
+.warranty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.warranty-actions:empty {
+  display: none;
+}
+
+.claim-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.extend-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.extend-form label {
+  font-weight: 600;
+  color: var(--plum);
+}
+
+.extend-form input {
+  width: 90px;
+}
+
+.extend-form .error,
+.extend-form .hint {
+  flex-basis: 100%;
+}
