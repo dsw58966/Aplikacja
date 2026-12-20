@@ -107,11 +107,11 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 
 ### 5. Gwarancje — @dsw58966
 
-**Co robi użytkownik:** przy każdej rzeczy widzi, ile dni zostało do końca gwarancji; na stronie gwarancji sprawdza, które kończą się najszybciej.
+**Co robi użytkownik:** przy każdej rzeczy widzi, ile dni zostało do końca gwarancji; na stronie gwarancji sprawdza, które kończą się najszybciej, przedłuża gwarancję o podana liczbę miesięcy i oznacza rzecz jako "zgłoszona reklamacja".
 
-**Widok:** kolorowy znacznik na liście i w szczegółach: zielony „jeszcze N dni”, żółty „kończy się za N dni” (30 dni lub mniej), czerwony „wygasła”, szary „brak gwarancji”. Strona `/warranties` z zakładkami: kończące się / aktywne / wygasłe (z liczbą rzeczy).
+**Widok:** kolorowy znacznik na liście i w szczegółach: zielony „jeszcze N dni”, żółty „kończy się za N dni” (30 dni lub mniej), czerwony „wygasła”, szary „brak gwarancji”. Strona `/warranties` z zakładkami: kończące się / aktywne / wygasłe / reklamacje (z liczbą rzeczy). Przy każdej rzeczy przycisk "Przedłuż" (mały formularz z liczbą miesięcy 1-60 i podglądem nowego terminu) oraz "Zgłoś reklamację" (dla gwarancji, które jeszcze trwają); 
 
-**Dane:** pole `warrantyUntil` zakupu; `daysLeft()` i `warrantyStatus()` w `client/src/utils/warranty.js`.
+**Dane:** pole `warrantyUntil` zakupu; `daysLeft()` i `warrantyStatus()` w `client/src/utils/warranty.js`. Przedłużenie zapisuje nową datę przez `savePurchase()`. Reklamacje są w osobnym kluczu localStorage (`client/src/api/claims.js`).
 
 **Najtrudniejsze:** poprawne liczenie dni (lokalna data „dzisiaj”) i jeden wspólny komponent znacznika.
 
@@ -119,15 +119,17 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 - [X] każdy zakup ma znacznik z poprawną liczbą dni i kolorem,
 - [X] zakładki dzielą rzeczy na kończące się, aktywne i wygasłe,
 - [X] kończące się są posortowane od najbliższego terminu,
-- [X] po zmianie gwarancji w edycji znacznik od razu się zmienia.
+- [X] po zmianie gwarancji w edycji znacznik od razu się zmienia,
+- [X] przedłużenie gwarancji zapisuje nowy termin, a błędna liczba miesięcy pokazuje komunikat i nic się nie zapisuje,
+- [X] zgłoszona reklamacja jest w osobnej zakładce „Reklamacje” i zostaje po odświeżeniu strony.
 
 ### 6. Statystyki — @dsw58966
 
-**Co robi użytkownik:** wybiera rok i sprawdza, ile wydał, ile rzeczy kupił i na jakie kategorie.
+**Co robi użytkownik:** wybiera rok i sprawdza, ile wydał, ile rzeczy kupił, na jakie kategorie i w których miesiącach, oraz porównuje wydatki z poprzednim rokiem.
 
-**Widok:** strona `/stats` — kafelki (wydatki w roku, liczba zakupów w roku, aktywne gwarancje), wykres słupkowy wydatków według kategorii, wybór roku.
+**Widok:** strona `/stats` — kafelki (wydatki w roku, zmiana względem poprzedniego roku w %, liczba zakupów w roku, aktywne gwarancje), wykres wydatków miesięcznych (12 słupków), wykres słupkowy wydatków według kategorii, wybór roku. Kliknięcie kategorii otwiera listę zakupów z filtrem, np. `/purchases?category=AGD`.
 
-**Dane:** funkcje w `client/src/utils/stats.js` liczone z `getPurchases()`.
+**Dane:** funkcje w `client/src/utils/stats.js` (m.in. `byMonth()`, `percentChange()`) liczone z `getPurchases()`.
 
 **Najtrudniejsze:** wykres z samych `div` o szerokości w procentach i liczenie danych tylko dla wybranego adresu i roku.
 
@@ -135,7 +137,10 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 - [X] kafelki pokazują poprawną sumę i liczbę zakupów dla wybranego adresu i roku,
 - [X] wykres pokazuje wydatki według kategorii,
 - [X] zmiana adresu lub roku odświeża dane,
-- [X] przy braku zakupów widać komunikat zamiast pustego wykresu.
+- [X] przy braku zakupów widać komunikat zamiast pustego wykresu,
+- [X] wykres miesięczny pokazuje 12 słupków dla wybranego roku,
+- [X] kafelek porównania pokazuje zmianę w % względem poprzedniego roku (albo „—”, gdy w poprzednim roku nie było zakupów),
+- [X] kliknięcie kategorii otwiera listę zakupów z tą kategorią.
 
 ### 7. Strona główna — @dsw58966
 
@@ -170,7 +175,7 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 |---|---|
 | `homevault-purchases` | lista zakupów: `id`, `addressId`, `name`, `category`, `purchaseDate`, `price`, `store`, `warrantyUntil` |
 | `homevault-addresses` | lista adresów: `id`, `name`, `city`, `isDefault` |
-| `homevault-active-address` | id adresu wybranego w nagłówku (`''` = wszystkie) |
+| `homevault-claims` | zgłoszone reklamacje: `{ id zakupu: data zgłoszenia }` |
 
 Strony korzystają tylko z funkcji w `client/src/api/` — gdyby kiedyś powstał serwer, wystarczy zmienić środek tych funkcji.
 Żeby wrócić do danych przykładowych, wystarczy wyczyścić localStorage (narzędzia deweloperskie → Application → Local Storage).
