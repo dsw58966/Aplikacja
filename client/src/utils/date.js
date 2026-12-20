@@ -1,5 +1,3 @@
-// Daty trzymamy jako tekst „RRRR-MM-DD” i liczymy w lokalnej strefie czasowej,
-// żeby „dzisiaj” zgadzało się z kalendarzem użytkownika.
 
 export function toISODate(date) {
   const y = date.getFullYear();
@@ -23,7 +21,6 @@ export function addDays(iso, days) {
   return toISODate(date);
 }
 
-// 31.01 + 1 miesiąc = 28/29.02 (a nie 3.03, jak w zwykłym setMonth)
 export function addMonths(iso, months) {
   const [y, m, d] = iso.split('-').map(Number);
   const target = new Date(y, m - 1 + months, 1);
@@ -32,7 +29,6 @@ export function addMonths(iso, months) {
   return toISODate(target);
 }
 
-// Ile pełnych miesięcy dzieli dwie daty — albo null, jeśli to nie jest równa liczba miesięcy
 export function monthsBetween(fromIso, toIso) {
   const from = parseISODate(fromIso);
   const to = parseISODate(toIso);

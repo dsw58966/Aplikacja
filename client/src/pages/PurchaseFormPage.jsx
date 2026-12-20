@@ -1,6 +1,5 @@
-// Formularz dodawania i edycji zakupu — @Pro100D
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getPurchase, savePurchase } from '../api/purchases';
 import { CATEGORIES } from '../data/mock';
 import { useAddress } from '../context/AddressContext';
@@ -19,37 +18,43 @@ const emptyForm = () => ({
 
 export default function PurchaseFormPage() {
   const { id } = useParams();
+  const [params] = useSearchParams();
+  const copyId = id ? null : params.get('copy');
+  return <PurchaseForm key={id ?? copyId ?? 'new'} id={id} copyId={copyId} />;
+}
+
+function PurchaseForm({ id, copyId }) {
+  const sourceId = id ?? copyId;
   const navigate = useNavigate();
   const { addresses, activeAddressId } = useAddress();
   const [form, setForm] = useState(emptyForm);
   const [original, setOriginal] = useState(null);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState(id ? 'loading' : 'ready');
+  const [saveError, setSaveError] = useState('');
+  const [status, setStatus] = useState(sourceId ? 'loading' : 'ready');
 
   useEffect(() => {
-    if (!id) return;
-    getPurchase(id).then((p) => {
+    if (!sourceId) return;
+    getPurchase(sourceId).then((p) => {
       if (!p) {
         setStatus('not-found');
         return;
       }
-      // Gwarancję pokazujemy w miesiącach; jeśli nie da się jej tak zapisać, zostawiamy datę bez zmian
       const months = p.warrantyUntil ? monthsBetween(p.purchaseDate, p.warrantyUntil) : 0;
-      setOriginal(p);
+      if (id) setOriginal(p);
       setForm({
         name: p.name,
         addressId: p.addressId,
         category: p.category,
-        purchaseDate: p.purchaseDate,
+        purchaseDate: id ? p.purchaseDate : todayISO(),
         price: String(p.price).replace('.', ','),
         store: p.store ?? '',
         warrantyMonths: months === null ? '' : String(months),
       });
       setStatus('ready');
     });
-  }, [id]);
+  }, [id, sourceId]);
 
-  // Domyślnie adres wybrany w nagłówku (albo domyślny, gdy wybrano „Wszystkie adresy”)
   useEffect(() => {
     if (form.addressId || addresses.length === 0) return;
     const fallback = activeAddressId || (addresses.find((a) => a.isDefault) ?? addresses[0]).id;
@@ -84,18 +89,25 @@ export default function PurchaseFormPage() {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
+    setSaveError('');
     if (Object.keys(e).length) return;
 
-    const saved = await savePurchase({
-      ...(id ? { id } : {}),
-      name: form.name.trim(),
-      addressId: form.addressId,
-      category: form.category,
-      purchaseDate: form.purchaseDate,
-      price: Math.round(parsePrice(form.price) * 100) / 100,
-      store: form.store.trim(),
-      warrantyUntil: warrantyUntilFor(form),
-    });
+    let saved;
+    try {
+      saved = await savePurchase({
+        ...(id ? { id } : {}),
+        name: form.name.trim(),
+        addressId: form.addressId,
+        category: form.category,
+        purchaseDate: form.purchaseDate,
+        price: Math.round(parsePrice(form.price) * 100) / 100,
+        store: form.store.trim(),
+        warrantyUntil: warrantyUntilFor(form),
+      });
+    } catch (err) {
+      setSaveError(err.message);
+      return;
+    }
     navigate(id ? `/purchases/${saved.id}` : '/purchases');
   }
 
@@ -120,9 +132,11 @@ export default function PurchaseFormPage() {
 
   return (
     <form className="form panel" onSubmit={submit} noValidate>
-      <h1>{id ? 'Edytuj zakup' : 'Nowy zakup'}</h1>
+      <h1>{id ? 'Edytuj zakup' : copyId ? 'Dodaj podobny zakup' : 'Nowy zakup'}</h1>
       <p className="form-lead muted">
-        {id ? 'Zmień dane i zapisz.' : 'Wpisz dane z paragonu — gwarancję policzymy automatycznie.'}
+        {id && 'Zmień dane i zapisz.'}
+        {copyId && 'Dane są skopiowane z wybranego zakupu, data zakupu to dzisiaj. Zmień, co trzeba, i zapisz.'}
+        {!sourceId && 'Wpisz dane z paragonu — gwarancję policzymy automatycznie.'}
       </p>
 
       <div className="field">
@@ -176,6 +190,8 @@ export default function PurchaseFormPage() {
           )}
         </div>
       </div>
+
+      {saveError && <p className="save-error" role="alert">{saveError}</p>}
 
       <div className="form-actions">
         <button type="submit" className="btn btn--primary">Zapisz</button>
