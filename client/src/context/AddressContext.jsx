@@ -1,8 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { getAddresses } from '../api/addresses';
 
-// Wybrany adres z nagłówka, wspólny dla całej aplikacji.
-// '' = „Wszystkie adresy”; wybór zapamiętany w localStorage.
 const KEY = 'homevault-active-address';
 const AddressContext = createContext(null);
 
@@ -21,7 +19,10 @@ export function AddressProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (activeAddressId !== null) localStorage.setItem(KEY, activeAddressId);
+    if (activeAddressId === null) return;
+    try {
+      localStorage.setItem(KEY, activeAddressId);
+    } catch {}
   }, [activeAddressId]);
 
   const value = useMemo(() => {

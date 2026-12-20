@@ -41,11 +41,11 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 
 ### 1. Lista zakupów z filtrem — @Pro100D
 
-**Co robi użytkownik:** przegląda swoje zakupy, wyszukuje rzecz po nazwie, w okienku „Filtry” wybiera kategorię i okres (od–do), sortuje po dacie albo cenie (ponowne kliknięcie odwraca kolejność) i usuwa filtry jednym kliknięciem.
+**Co robi użytkownik:** przegląda swoje zakupy, wyszukuje rzecz po nazwie, w okienku „Filtry” wybiera kategorię i okres (od–do), sortuje po dacie albo cenie (ponowne kliknięcie odwraca kolejność) i usuwa filtry jednym kliknięciem. Widoczną listę może zapisać do pliku CSV (np. do Excela).
 
-**Widok:** strona `/purchases` — pasek z wyszukiwarką, przyciskiem „Filtry (N)” (okienko z kategorią i okresem) i przełącznikiem sortowania „Data / Cena”; aktywne filtry widać pod paskiem jako tagi z „×” i „Wyczyść wszystko”. Niżej licznik „Znaleziono: N” i karty zakupów (nazwa, kategoria, data, cena, sklep, znacznik gwarancji, menu „⋮” ze „Szczegóły” i „Edytuj”). Pusta lista pokazuje „Brak zakupów” i przycisk „+ Dodaj zakup”.
+**Widok:** strona `/purchases` — pasek z wyszukiwarką, przyciskiem „Filtry (N)” (okienko z kategorią i okresem) i przełącznikiem sortowania „Data / Cena”; aktywne filtry widać pod paskiem jako tagi z „×” i „Wyczyść wszystko”. Niżej licznik „Znaleziono: N”, przycisk „Eksportuj CSV” i karty zakupów (nazwa, kategoria, data, cena, sklep, znacznik gwarancji, menu „⋮” ze „Szczegóły”, „Edytuj” i „Dodaj podobny”). Pusta lista pokazuje „Brak zakupów” i przycisk „+ Dodaj zakup”.
 
-**Dane:** `getPurchases()` z `client/src/api/purchases.js` (localStorage). Filtry są zapisane w adresie strony, np. `/purchases?category=AGD&from=2026-01-01`.
+**Dane:** `getPurchases()` z `client/src/api/purchases.js` (localStorage). Filtry są zapisane w adresie strony, np. `/purchases?category=AGD&from=2026-01-01`. Plik CSV tworzy `client/src/utils/csv.js`.
 
 **Najtrudniejsze:** kilka filtrów działających jednocześnie i zachowanie ich po odświeżeniu strony.
 
@@ -53,29 +53,32 @@ Funkcje WONT nie będą robione w tym semestrze (wymagają serwera).
 - [x] lista pokazuje tylko zakupy z adresu wybranego w nagłówku,
 - [x] wyszukiwarka, kategoria i daty od–do działają razem,
 - [x] po odświeżeniu strony filtry zostają,
-- [x] każdy filtr można usunąć osobno (tag „×”) albo wszystkie naraz, a brak wyników pokazuje komunikat.
+- [x] każdy filtr można usunąć osobno (tag „×”) albo wszystkie naraz, a brak wyników pokazuje komunikat,
+- [x] plik CSV zawiera tylko zakupy widoczne na liście (z adresem, filtrami i sortowaniem), a polskie litery są w nim poprawne.
 
 ### 2. Formularz dodawania i edycji — @Pro100D
 
-**Co robi użytkownik:** wpisuje nazwę, wybiera adres i kategorię, podaje datę zakupu, cenę, sklep i długość gwarancji w miesiącach. Zapisuje albo anuluje. Ten sam formularz służy do edycji.
+**Co robi użytkownik:** wpisuje nazwę, wybiera adres i kategorię, podaje datę zakupu, cenę, sklep i długość gwarancji w miesiącach. Zapisuje albo anuluje. Ten sam formularz służy do edycji i do „Dodaj podobny” — wtedy jest wypełniony danymi wybranego zakupu.
 
-**Widok:** strony `/purchases/new` i `/purchases/:id/edit` — pola formularza, komunikaty błędów pod polami, podpowiedź „Gwarancja do …” liczona na bieżąco, przyciski „Zapisz” i „Anuluj”.
+**Widok:** strony `/purchases/new`, `/purchases/new?copy=:id` („Dodaj podobny”) i `/purchases/:id/edit` — pola formularza, komunikaty błędów pod polami, podpowiedź „Gwarancja do …” liczona na bieżąco, przyciski „Zapisz” i „Anuluj”.
 
 **Dane:** `savePurchase()` i `getPurchase()` z `client/src/api/purchases.js`. Data końca gwarancji = data zakupu + liczba miesięcy.
 
-**Najtrudniejsze:** walidacja (nazwa, data nie z przyszłości, cena większa od 0 — także z przecinkiem, np. „1499,99”) i jeden komponent dla dodawania i edycji.
+**Najtrudniejsze:** walidacja (nazwa, data nie z przyszłości, cena większa od 0 — także z przecinkiem, np. „1499,99”) i jeden komponent dla dodawania, edycji i kopiowania.
 
 **Gotowe, gdy:**
 - [x] nowy zakup po zapisaniu pojawia się na liście,
 - [x] edycja otwiera formularz z wypełnionymi danymi, a zmiany widać po zapisaniu,
 - [x] błędne pola są podświetlone z komunikatem i formularz się nie zapisuje,
-- [x] „Anuluj” wraca bez zmian.
+- [x] „Anuluj” wraca bez zmian,
+- [x] „Dodaj podobny” wypełnia formularz danymi zakupu z dzisiejszą datą i zapisuje nowy zakup, a stary zostaje bez zmian,
+- [x] gdy zapis się nie uda (np. brak miejsca w przeglądarce), widać komunikat, a wpisane dane zostają w formularzu.
 
 ### 3. Szczegóły zakupu — @Pro100D
 
-**Co robi użytkownik:** otwiera zakup z listy, sprawdza wszystkie dane i gwarancję, przechodzi do edycji albo usuwa zakup.
+**Co robi użytkownik:** otwiera zakup z listy, sprawdza wszystkie dane i gwarancję, przechodzi do edycji, dodaje podobny zakup albo usuwa zakup.
 
-**Widok:** strona `/purchases/:id` — nazwa ze znacznikiem gwarancji, dane (adres, kategoria, data zakupu, cena, sklep, koniec gwarancji), przyciski „Edytuj” i „Usuń”. Usunięcie trzeba potwierdzić.
+**Widok:** strona `/purchases/:id` — nazwa ze znacznikiem gwarancji, dane (adres, kategoria, data zakupu, cena, sklep, koniec gwarancji), przyciski „Edytuj”, „Dodaj podobny” i „Usuń”. Usunięcie trzeba potwierdzić.
 
 **Dane:** `getPurchase(id)` i `deletePurchase(id)` z `client/src/api/purchases.js`.
 
@@ -181,7 +184,7 @@ client/
   src/context/      wybrany adres
   src/data/         dane przykładowe
   src/pages/        ekrany aplikacji (po jednym pliku na ekran)
-  src/utils/        daty, ceny, gwarancje, statystyki
+  src/utils/        daty, ceny, gwarancje, statystyki, plik CSV
 ```
 
 ## Uruchomienie

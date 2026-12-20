@@ -6,6 +6,7 @@ import { CATEGORIES } from '../data/mock';
 import { useAddress } from '../context/AddressContext';
 import Icon from '../components/Icon';
 import WarrantyBadge from '../components/WarrantyBadge';
+import { downloadCsv, purchasesToCsv } from '../utils/csv';
 import { formatDate } from '../utils/date';
 import { formatPrice } from '../utils/format';
 
@@ -190,7 +191,19 @@ export default function PurchasesPage() {
         </div>
       ) : (
         <>
-          <p className="found">Znaleziono: {shown.length}</p>
+          <div className="results-head">
+            <p className="found">Znaleziono: {shown.length}</p>
+            <button
+              type="button"
+              className="btn"
+              title="Zapisz widoczną listę (z filtrami) do pliku CSV"
+              disabled={shown.length === 0}
+              onClick={() => downloadCsv(purchasesToCsv(shown, addressName))}
+            >
+              <Icon name="download" size={18} />
+              Eksportuj CSV
+            </button>
+          </div>
           {shown.length === 0 && <p className="muted">Brak zakupów dla wybranych filtrów.</p>}
           <ul className="cards">
             {shown.map((p) => (
@@ -222,6 +235,7 @@ export default function PurchasesPage() {
                     <div className="menu" role="menu">
                       <Link role="menuitem" to={`/purchases/${p.id}`}><Icon name="eye" size={16} /> Szczegóły</Link>
                       <Link role="menuitem" to={`/purchases/${p.id}/edit`}><Icon name="pencil" size={16} /> Edytuj</Link>
+                      <Link role="menuitem" to={`/purchases/new?copy=${p.id}`}><Icon name="copy" size={16} /> Dodaj podobny</Link>
                     </div>
                   )}
                 </div>

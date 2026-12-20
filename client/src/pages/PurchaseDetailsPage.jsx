@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { deletePurchase, getPurchase } from '../api/purchases';
 import { useAddress } from '../context/AddressContext';
+import Icon from '../components/Icon';
 import WarrantyBadge from '../components/WarrantyBadge';
 import { formatDate } from '../utils/date';
 import { formatPrice } from '../utils/format';
@@ -13,13 +14,19 @@ export default function PurchaseDetailsPage() {
   const { addressName } = useAddress();
   const [purchase, setPurchase] = useState(undefined);
   const [confirming, setConfirming] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     getPurchase(id).then(setPurchase);
   }, [id]);
 
   async function remove() {
-    await deletePurchase(id);
+    try {
+      await deletePurchase(id);
+    } catch (err) {
+      setSaveError(err.message);
+      return;
+    }
     navigate('/purchases');
   }
 
@@ -56,6 +63,8 @@ export default function PurchaseDetailsPage() {
         <dd>{purchase.warrantyUntil ? formatDate(purchase.warrantyUntil) : 'brak gwarancji'}</dd>
       </dl>
 
+      {saveError && <p className="save-error" role="alert">{saveError}</p>}
+
       {confirming ? (
         <div className="confirm" role="alert">
           <span>Na pewno usunąć „{purchase.name}”?</span>
@@ -65,6 +74,7 @@ export default function PurchaseDetailsPage() {
       ) : (
         <div className="form-actions">
           <Link to={`/purchases/${purchase.id}/edit`} className="btn btn--primary">Edytuj</Link>
+          <Link to={`/purchases/new?copy=${purchase.id}`} className="btn"><Icon name="copy" size={18} /> Dodaj podobny</Link>
           <button type="button" className="btn btn--danger" onClick={() => setConfirming(true)}>Usuń</button>
         </div>
       )}

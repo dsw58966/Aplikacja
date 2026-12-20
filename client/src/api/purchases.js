@@ -11,7 +11,19 @@ const load = () => {
     return seed;
   }
 };
-const save = (list) => localStorage.setItem(KEY, JSON.stringify(list));
+const save = (list) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list));
+  } catch (err) {
+    const noSpace = err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED';
+    throw new Error(
+      noSpace
+        ? 'Nie zapisano zmian: brak miejsca w pamięci przeglądarki. Usuń niepotrzebne zakupy i spróbuj ponownie.'
+        : 'Nie zapisano zmian: przeglądarka zablokowała zapis danych. Sprawdź jej ustawienia i spróbuj ponownie.',
+      { cause: err },
+    );
+  }
+};
 
 export const getPurchases = async () => load();
 export const getPurchase = async (id) => load().find((p) => p.id === id) ?? null;
